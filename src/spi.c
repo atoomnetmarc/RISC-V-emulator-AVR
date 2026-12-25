@@ -46,6 +46,11 @@ inline void spi_init(void) {
 
 inline void spi1_cs_none(void) {
     PORTA |= _BV(PA5) | _BV(PA6) | _BV(PA7);
+    // The SD-card and the TFT use the CPU clock / 16.
+    SPCR = _BV(SPE) | _BV(MSTR) | _BV(SPR0);
+#if defined(SPI2X)
+    SPSR = 0;
+#endif
 }
 
 inline void spi1_cs_sd(void) {
@@ -53,6 +58,11 @@ inline void spi1_cs_sd(void) {
 }
 
 inline void spi1_cs_flash(void) {
+    // The flash uses the CPU clock / 2, or / 4 on a part without SPI2X.
+    SPCR = _BV(SPE) | _BV(MSTR);
+#if defined(SPI2X)
+    SPSR = _BV(SPI2X);
+#endif
     PORTA &= ~_BV(PA6);
 }
 
@@ -80,27 +90,52 @@ inline void spi2_cs_ram() {
     PORTB &= ~_BV(PB1);
 }
 
-// SPI2 transfer 1 byte MODE0
-void spi2_transfer(uint8_t *byte) {
-    for (int8_t bit = 7; bit >= 0; bit--) {
-        // MOSI
-        if (*byte & _BV(bit)) {
-            PORTD |= _BV(PD3);
-        } else {
-            PORTD &= ~_BV(PD3);
-        }
-
-        // SCK=1
-        PORTD |= _BV(PD4);
-
-        // MISO
-        if (PIND & _BV(PD2)) {
-            *byte |= _BV(bit);
-        } else {
-            *byte &= ~_BV(bit);
-        }
-
-        // SCK=0
-        PORTD &= ~_BV(PD4);
+/**
+ * Transmits the most significant bit in MODE0 and returns the shifted byte.
+ */
+static inline uint8_t spi2_transmit_bit(uint8_t byte) {
+    PORTD &= ~_BV(PD3);
+    if (byte & 0x80) {
+        PORTD |= _BV(PD3);
     }
+    PORTD |= _BV(PD4);
+    PORTD &= ~_BV(PD4);
+    return byte << 1;
+}
+
+/**
+ * Receives a bit in MODE0 and returns the byte with the bit shifted in.
+ */
+static inline uint8_t spi2_receive_bit(uint8_t byte) {
+    byte <<= 1;
+    PORTD |= _BV(PD4);
+    if (PIND & _BV(PD2)) {
+        byte |= 1;
+    }
+    PORTD &= ~_BV(PD4);
+    return byte;
+}
+
+// The bits are unrolled because a loop counter costs more than the transfer.
+__attribute__((optimize("O2"))) void spi2_transmit(uint8_t byte) {
+    byte = spi2_transmit_bit(byte);
+    byte = spi2_transmit_bit(byte);
+    byte = spi2_transmit_bit(byte);
+    byte = spi2_transmit_bit(byte);
+    byte = spi2_transmit_bit(byte);
+    byte = spi2_transmit_bit(byte);
+    byte = spi2_transmit_bit(byte);
+    spi2_transmit_bit(byte);
+}
+
+__attribute__((optimize("O2"))) uint8_t spi2_receive(void) {
+    uint8_t byte = 0;
+    byte = spi2_receive_bit(byte);
+    byte = spi2_receive_bit(byte);
+    byte = spi2_receive_bit(byte);
+    byte = spi2_receive_bit(byte);
+    byte = spi2_receive_bit(byte);
+    byte = spi2_receive_bit(byte);
+    byte = spi2_receive_bit(byte);
+    return spi2_receive_bit(byte);
 }

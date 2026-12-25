@@ -38,7 +38,8 @@ void spi1_cs_sd(void);
 void spi1_cs_flash(void);
 void spi1_cs_tft(void);
 
-void spi2_transfer(uint8_t *byte);
+uint8_t spi2_receive(void);
+void spi2_transmit(uint8_t byte);
 void spi2_cs_none(void);
 void spi2_cs_ram(void);
 

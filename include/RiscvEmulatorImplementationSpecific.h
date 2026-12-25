@@ -66,14 +66,12 @@ void RiscvEmulatorDisasmPrintf(const char *fmt, ...) {
  */
 extern inline bool RiscvEmulatorLoad(uint32_t address, void *destination, uint8_t length) {
 #if (RVE_AVR_LINUX == 1)
-    if (linux_load(address, destination, length)) {
-        return true;
-    }
     if (address >= RAM_ORIGIN && address < RAM_ORIGIN + RVE_AVR_RAM_LENGTH) {
         vpi_load(address - RAM_ORIGIN, destination, length);
         return true;
     }
-    return false;
+    linux_tick_countdown = 0;
+    return linux_load(address, destination, length);
 #endif
 
     if (address >= RAM_ORIGIN) {
@@ -110,6 +108,8 @@ extern inline bool RiscvEmulatorLoad(uint32_t address, void *destination, uint8_
     }
 
     if (address >= IO_ORIGIN) {
+        // The program can use the SPI port of the flash.
+        flash_read_close();
         uint32_t ioaddress = address - IO_ORIGIN;
         if (length == 1) {
             *(uint8_t *)destination = _SFR_IO8(ioaddress);
@@ -132,14 +132,12 @@ extern inline bool RiscvEmulatorLoad(uint32_t address, void *destination, uint8_
  */
 extern inline bool RiscvEmulatorStore(uint32_t address, const void *source, uint8_t length) {
 #if (RVE_AVR_LINUX == 1)
-    if (linux_store(address, source, length)) {
-        return true;
-    }
     if (address >= RAM_ORIGIN && address < RAM_ORIGIN + RVE_AVR_RAM_LENGTH) {
         vpi_store(address - RAM_ORIGIN, source, length);
         return true;
     }
-    return false;
+    linux_tick_countdown = 0;
+    return linux_store(address, source, length);
 #endif
 
     if (address >= RAM_ORIGIN) {
@@ -178,6 +176,8 @@ extern inline bool RiscvEmulatorStore(uint32_t address, const void *source, uint
     }
 
     if (address >= IO_ORIGIN) {
+        // The program can use the SPI port of the flash.
+        flash_read_close();
         uint32_t ioaddress = address - IO_ORIGIN;
 #if (RVE_AVR_ACT == 1)
         if (act_halt(address, source, length)) {

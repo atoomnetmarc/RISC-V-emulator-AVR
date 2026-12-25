@@ -26,6 +26,8 @@ virtio_net_t virtio_net;
 virtio_rng_t virtio_rng;
 goldfish_rtc_t goldfish_rtc;
 
+uint8_t linux_tick_countdown;
+
 static const uint8_t net_mac[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
 
 // 20 MHz / 1024 / (194 + 1) = 100.16 Hz, close enough to a 10 ms wake tick.

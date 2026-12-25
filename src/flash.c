@@ -37,22 +37,34 @@ void flash_read_jedec_id(flash_jedec_id_u *jedec_id) {
     spi1_cs_none();
 }
 
+// The address of the next byte of the open read, or FLASH_CLOSED.
+#define FLASH_CLOSED UINT32_MAX
+static uint32_t flash_next = FLASH_CLOSED;
+
 void flash_read(const uint32_t address, const void *destination, uint16_t length) {
-    spi1_cs_flash();
+    if (address != flash_next) {
+        spi1_cs_none();
+        spi1_cs_flash();
 
-    flash_command_u command = {0};
-    command.operation = FLASH_READ;
-    command.address = address;
+        flash_command_u command = {0};
+        command.operation = FLASH_READ;
+        command.address = address;
 
-    for (int8_t i = sizeof(command.array) - 1; i >= 0; i--) {
-        spi1_transmit(command.array[i]);
+        for (int8_t i = sizeof(command.array) - 1; i >= 0; i--) {
+            spi1_transmit(command.array[i]);
+        }
     }
 
     for (uint16_t i = 0; i < length; i++) {
         *(uint8_t *)(destination + i) = spi1_receive();
     }
 
+    flash_next = address + length;
+}
+
+void flash_read_close(void) {
     spi1_cs_none();
+    flash_next = FLASH_CLOSED;
 }
 
 /**

@@ -85,6 +85,13 @@ bool linux_load(uint32_t address, void *destination, uint8_t length);
 bool linux_store(uint32_t address, const void *source, uint8_t length);
 
 /**
+ * The number of instructions between two device ticks. An access to a device
+ * and a wake-up from WFI tick the devices before the next instruction.
+ */
+#define LINUX_TICK_INTERVAL 64
+extern uint8_t linux_tick_countdown;
+
+/**
  * Advances the platform devices and updates the pending interrupt bits.
  */
 void linux_tick(RiscvEmulatorState_t *state);

@@ -45,7 +45,15 @@ typedef union {
 
 void flash_init(void);
 void flash_read_jedec_id(flash_jedec_id_u *jedec_id);
+/**
+ * Reads bytes and keeps the read open, so that a read of the next address needs no command.
+ */
 void flash_read(const uint32_t address, const void *destination, uint16_t length);
+
+/**
+ * Closes the open read. Call this before other use of the SPI port of the flash.
+ */
+void flash_read_close(void);
 void flash_write(const uint32_t address, const void *source, uint16_t length);
 void flash_write_enable(void);
 void flash_write_disable(void);

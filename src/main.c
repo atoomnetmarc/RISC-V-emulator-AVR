@@ -206,8 +206,13 @@ __attribute__((OS_main)) int main(void) {
         // RiscvEmulatorLoop() changes waiting; force a fresh read each pass.
         if (*(volatile uint8_t *)&RiscvEmulatorState.waiting != 0) {
             linux_idle();
+            linux_tick_countdown = 0;
         }
-        linux_tick(&RiscvEmulatorState);
+        if (linux_tick_countdown == 0) {
+            linux_tick_countdown = LINUX_TICK_INTERVAL;
+            linux_tick(&RiscvEmulatorState);
+        }
+        linux_tick_countdown--;
         snapshot_poll();
 #endif
         RiscvEmulatorLoop(&RiscvEmulatorState);
