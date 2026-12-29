@@ -93,7 +93,7 @@ inline void spi2_cs_ram() {
 /**
  * Transmits the most significant bit in MODE0 and returns the shifted byte.
  */
-static inline uint8_t spi2_transmit_bit(uint8_t byte) {
+__attribute__((always_inline)) static inline uint8_t spi2_transmit_bit(uint8_t byte) {
     PORTD &= ~_BV(PD3);
     if (byte & 0x80) {
         PORTD |= _BV(PD3);
@@ -106,7 +106,7 @@ static inline uint8_t spi2_transmit_bit(uint8_t byte) {
 /**
  * Receives a bit in MODE0 and returns the byte with the bit shifted in.
  */
-static inline uint8_t spi2_receive_bit(uint8_t byte) {
+__attribute__((always_inline)) static inline uint8_t spi2_receive_bit(uint8_t byte) {
     byte <<= 1;
     PORTD |= _BV(PD4);
     if (PIND & _BV(PD2)) {
@@ -116,26 +116,22 @@ static inline uint8_t spi2_receive_bit(uint8_t byte) {
     return byte;
 }
 
-// The bits are unrolled because a loop counter costs more than the transfer.
+/**
+ * Transmits a byte, most significant bit first.
+ */
 __attribute__((optimize("O2"))) void spi2_transmit(uint8_t byte) {
-    byte = spi2_transmit_bit(byte);
-    byte = spi2_transmit_bit(byte);
-    byte = spi2_transmit_bit(byte);
-    byte = spi2_transmit_bit(byte);
-    byte = spi2_transmit_bit(byte);
-    byte = spi2_transmit_bit(byte);
-    byte = spi2_transmit_bit(byte);
-    spi2_transmit_bit(byte);
+    for (uint8_t bit = 8; bit > 0; bit--) {
+        byte = spi2_transmit_bit(byte);
+    }
 }
 
+/**
+ * Receives a byte, most significant bit first.
+ */
 __attribute__((optimize("O2"))) uint8_t spi2_receive(void) {
     uint8_t byte = 0;
-    byte = spi2_receive_bit(byte);
-    byte = spi2_receive_bit(byte);
-    byte = spi2_receive_bit(byte);
-    byte = spi2_receive_bit(byte);
-    byte = spi2_receive_bit(byte);
-    byte = spi2_receive_bit(byte);
-    byte = spi2_receive_bit(byte);
-    return spi2_receive_bit(byte);
+    for (uint8_t bit = 8; bit > 0; bit--) {
+        byte = spi2_receive_bit(byte);
+    }
+    return byte;
 }

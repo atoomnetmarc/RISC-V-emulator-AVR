@@ -47,8 +47,9 @@ void flash_init(void);
 void flash_read_jedec_id(flash_jedec_id_u *jedec_id);
 /**
  * Reads bytes and keeps the read open, so that a read of the next address needs no command.
+ * The length is at least 1.
  */
-void flash_read(const uint32_t address, const void *destination, uint16_t length);
+void flash_read(const uint32_t address, const void *destination, uint8_t length);
 
 /**
  * Closes the open read. Call this before other use of the SPI port of the flash.

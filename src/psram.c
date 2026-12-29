@@ -78,9 +78,10 @@ void psram_read(uint32_t address, const void *destination, uint8_t length) {
         spi2_transmit(command.array[i]);
     }
 
-    for (uint8_t i = 0; i < length; i++) {
-        *(uint8_t *)(destination + i) = spi2_receive();
-    }
+    uint8_t *byte = (uint8_t *)destination;
+    do {
+        *byte++ = spi2_receive();
+    } while (--length);
 
     spi2_cs_none();
 }
@@ -96,9 +97,10 @@ void psram_write(uint32_t address, const void *source, uint8_t length) {
         spi2_transmit(command.array[i]);
     }
 
-    for (uint8_t i = 0; i < length; i++) {
-        spi2_transmit(*(uint8_t *)(source + i));
-    }
+    const uint8_t *byte = (const uint8_t *)source;
+    do {
+        spi2_transmit(*byte++);
+    } while (--length);
 
     spi2_cs_none();
 }

@@ -48,7 +48,14 @@ typedef union {
 void psram_init(void);
 void psram_reset(void);
 void psram_read_eid(psram_eid_u *eid);
+/**
+ * Reads bytes. The length is at least 1.
+ */
 void psram_read(uint32_t address, const void *destination, uint8_t length);
+
+/**
+ * Writes bytes. The length is at least 1.
+ */
 void psram_write(uint32_t address, const void *source, uint8_t length);
 
 #endif

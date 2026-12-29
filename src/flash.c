@@ -41,7 +41,7 @@ void flash_read_jedec_id(flash_jedec_id_u *jedec_id) {
 #define FLASH_CLOSED UINT32_MAX
 static uint32_t flash_next = FLASH_CLOSED;
 
-void flash_read(const uint32_t address, const void *destination, uint16_t length) {
+void flash_read(const uint32_t address, const void *destination, uint8_t length) {
     if (address != flash_next) {
         spi1_cs_none();
         spi1_cs_flash();
@@ -55,11 +55,12 @@ void flash_read(const uint32_t address, const void *destination, uint16_t length
         }
     }
 
-    for (uint16_t i = 0; i < length; i++) {
-        *(uint8_t *)(destination + i) = spi1_receive();
-    }
-
     flash_next = address + length;
+
+    uint8_t *byte = (uint8_t *)destination;
+    do {
+        *byte++ = spi1_receive();
+    } while (--length);
 }
 
 void flash_read_close(void) {
