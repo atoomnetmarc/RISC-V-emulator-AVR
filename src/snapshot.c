@@ -307,6 +307,9 @@ static void snapshot_unpack(const rve_snapshot_t *blob) {
     UNPACK_CSR32(scause);
     UNPACK_CSR32(stval);
     UNPACK_CSR32(satp);
+#if (RVE_E_Sv32 == 1)
+    memset(RiscvEmulatorState.tlb, 0, sizeof(RiscvEmulatorState.tlb));
+#endif
     UNPACK_CSR32(zeroreg);
     UNPACK_CSR32(mcounteren);
 #undef UNPACK_CSR32
