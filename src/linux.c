@@ -163,6 +163,7 @@ void linux_tick(RiscvEmulatorState_t *state) {
     } else {
         state->csr.mip_platform &= ~(1u << 9);
     }
+    state->interruptchanged = 1;
 }
 
 uint64_t linux_time_source(void) {

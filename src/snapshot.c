@@ -295,6 +295,7 @@ static void snapshot_unpack(const rve_snapshot_t *blob) {
     UNPACK_CSR32(mip);
     UNPACK_CSR32(mip_platform);
     UNPACK_CSR32(mip_platform_software);
+    RiscvEmulatorState.interruptchanged = 1;
     UNPACK_CSR32(pmpcfg0);
     UNPACK_CSR32(pmpaddr0);
     UNPACK_CSR32(mnstatus);
